@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GitHub Repository Creator</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#0d1117;
+      color:#fff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    .container{
+      width:100%;
+      max-width:450px;
+      background:#161b22;
+      padding:35px;
+      border-radius:16px;
+      box-shadow:0 0 30px rgba(0,0,0,0.5);
+      border:1px solid #30363d;
+    }
+
+    .logo{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .logo img{
+      width:70px;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:10px;
+      font-size:28px;
+    }
+
+    p{
+      text-align:center;
+      color:#8b949e;
+      margin-bottom:30px;
+      font-size:14px;
+    }
+
+    .input-group{
+      margin-bottom:18px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      color:#c9d1d9;
+      font-size:14px;
+    }
+
+    input{
+      width:100%;
+      padding:14px;
+      border-radius:10px;
+      border:1px solid #30363d;
+      background:#0d1117;
+      color:#fff;
+      font-size:15px;
+      outline:none;
+    }
+
+    input:focus{
+      border-color:#58a6ff;
+    }
+
+    .checkbox{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:20px 0;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:10px;
+      background:#238636;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    button:hover{
+      background:#2ea043;
+    }
+
+    .status{
+      margin-top:20px;
+      text-align:center;
+      font-size:14px;
+    }
+
+    .success{
+      color:#3fb950;
+    }
+
+    .error{
+      color:#f85149;
+    }
+
+    .repo-link{
+      margin-top:15px;
+      text-align:center;
+    }
+
+    .repo-link a{
+      color:#58a6ff;
+      text-decoration:none;
+    }
+
+    .loading{
+      opacity:0.7;
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png">
+  </div>
+
+  <h1>GitHub Repository Creator</h1>
+  <p>Create repositories instantly using GitHub API</p>
+
+  <div class="input-group">
+    <label>GitHub Personal Access Token</label>
+    <input type="password" id="token" placeholder="Enter GitHub Token">
+  </div>
+
+  <div class="input-group">
+    <label>Repository Name</label>
+    <input type="text" id="repoName" placeholder="example-project">
+  </div>
+
+  <div class="checkbox">
+    <input type="checkbox" id="privateRepo">
+    <label for="privateRepo">Private Repository</label>
+  </div>
+
+  <button onclick="createRepo()" id="createBtn">
+    Create Repository
+  </button>
+
+  <div class="status" id="status"></div>
+
+  <div class="repo-link" id="repoLink"></div>
+
+</div>
+
+<script>
+
+async function createRepo() {
+
+    const token = document.getElementById("token").value.trim();
+    const repoName = document.getElementById("repoName").value.trim();
+    const privateRepo = document.getElementById("privateRepo").checked;
+
+    const status = document.getElementById("status");
+    const repoLink = document.getElementById("repoLink");
+    const button = document.getElementById("createBtn");
+
+    repoLink.innerHTML = "";
+
+    if (!token || !repoName) {
+        status.innerHTML = "Please fill all fields";
+        status.className = "status error";
+        return;
+    }
+
+    button.classList.add("loading");
+    button.innerText = "Creating...";
+
+    try {
+
+        const response = await fetch("https://api.github.com/user/repos", {
+            method: "POST",
+            headers: {
+                "Authorization": `token ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: repoName,
+                private: privateRepo,
+                auto_init: true,
+                description: "Created using GitHub Repository Creator"
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+
+            status.innerHTML = "Repository created successfully!";
+            status.className = "status success";
+
+            repoLink.innerHTML = `
+                <a href="${data.html_url}" target="_blank">
+                    Open Repository →
+                </a>
+            `;
+
+        } else {
+
+            status.innerHTML = data.message || "Failed to create repository";
+            status.className = "status error";
+
+        }
+
+    } catch (error) {
+
+        status.innerHTML = "Network Error";
+        status.className = "status error";
+
+    }
+
+    button.classList.remove("loading");
+    button.innerText = "Create Repository";
+}
+
+</script>
+
+</body>
+</html>
